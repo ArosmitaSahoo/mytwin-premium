@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GOAL SPACE - Twin | 10 Minute Learning</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{background:#f0f4ff;padding:15px;padding-bottom:40px}
+.header{background:linear-gradient(135deg,#6a5cff,#a855f7);color:#fff;padding:22px;border-radius:18px;text-align:center}
+.header h1{font-size:30px}.header p{opacity:.9;font-size:14px;margin-top:4px}
+.card{background:#fff;border-radius:16px;padding:16px;margin-top:14px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+label{font-weight:700;font-size:13px;color:#333}
+select{width:100%;padding:12px;border-radius:10px;border:1.5px solid #ddd;margin:6px 0 12px;font-size:14px}
+button{width:100%;padding:13px;border:none;border-radius:12px;background:#6a5cff;color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+.definition{background:#fff7e6;border-left:5px solid #f59e0b;padding:12px;border-radius:10px;margin-top:12px;font-size:14px;line-height:1.6}
+.definition b{color:#92400e}
+.timer{text-align:center;font-weight:800;color:#dc2626;margin-top:10px;font-size:16px}
+.qbox{margin-top:14px;border-top:1px solid #eee;padding-top:12px}
+.opt{display:block;width:100%;text-align:left;padding:12px;margin:7px 0;border:1.5px solid #ddd;border-radius:10px;background:#fff;cursor:pointer;font-size:14px}
+.opt.correct{background:#dcfce7!important;border-color:#22c55e!important}
+.opt.wrong{background:#fee2e2!important;border-color:#ef4444!important}
+.badge{display:inline-block;background:#e0e7ff;color:#4f46e5;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:700;margin:3px}
+.badge2{background:#fef3c7;color:#92400e}
+.hidden{display:none}
+.score{text-align:center;font-size:20px;font-weight:800;color:#16a34a;margin-top:10px}
+</style>
+</head>
+<body>
+
+<div class="header">
+<h1>🎯 GOAL SPACE</h1>
+<p>Learn Daily in 10 Minutes with Twin</p>
+<p style="font-size:12px;margin-top:6px">Our Sir daily tells us to study what is taught in class on the same day.</p>
+<div style="margin-top:10px"><span class="badge" id="streakBadge">🔥 Streak: 0</span> <span class="badge" id="pointBadge">⭐ Points: 0</span> <span class="badge badge2">⏰ 10 Min Timer</span></div>
+</div>
+
+<div class="card">
+<label>Subject</label>
+<select id="subject"><option value="CA-103">CA-103 - Computer System Architecture</option></select>
+<label>Unit</label>
+<select id="unit" onchange="loadTopics()"></select>
+<label>Topic</label>
+<select id="topic" onchange="showDef()"></select>
+<button onclick="startQuiz()">Start Learning with Twin ▶</button>
+<div id="defBox"></div>
+<div class="timer" id="timer">⏰ Time Left: 10:00</div>
+</div>
+
+<div class="card hidden" id="quizCard">
+<h3 id="quizTitle">Questions</h3>
+<div id="questions"></div>
+<div class="score hidden" id="finalScore"></div>
+<button onclick="finish()" style="background:#16a34a;margin-top:10px">Finish & Save Progress ✅</button>
+</div>
+
+<div class="card">
+<h3>📚 Revise - Yesterday's Topic</h3>
+<p id="reviseText" style="font-size:14px;margin-top:8px;color:#555">Complete one quiz today, tomorrow it will show here for revision.</p>
+<button onclick="reviseYesterday()" style="background:#f59e0b;margin-top:10px">Revise Yesterday's Topic 🔁</button>
+</div>
+
+<div class="card" style="text-align:center;font-size:13px;color:#666">
+<b>GOAL SPACE Project</b><br>Study Daily - Revise Daily - As Sir Says<br>HTML | CSS | JavaScript | Local Storage
+</div>
+
+<script>
+const DATA = {
+"Unit 1 - Basic Concepts": {
+"Basic Function Units": {def:"The computer has 3 main parts - ALU, Control Unit and Memory. ALU does calculation, Control Unit controls all work, and Memory stores data.", qs:[
+{q:"What are the 3 main parts of CPU?", o:["ALU, Control Unit, Registers","Keyboard, Mouse, Monitor","RAM, ROM, Hard Disk","Input, Process, Output"], ans:"ALU, Control Unit, Registers"},
+{q:"What does ALU do?", o:["Controls all work","Does calculation like ADD, SUB","Stores data","Shows output"], ans:"Does calculation like ADD, SUB"},
+{q:"What does Control Unit do?", o:["Stores data","Does maths","Controls and coordinates all work","Prints data"], ans:"Controls and coordinates all work"},
+{q:"CPU is also called?", o:["Brain of computer","Heart of computer","Hand of computer","Eye of computer"], ans:"Brain of computer"}
+]},
+"Single Bus Structure": {def:"A system where all parts of computer like CPU, Memory and I/O are connected to one single bus for data transfer.", qs:[
+{q:"In Single Bus, how many buses are there?", o:["2","3","1","Many"], ans:"1"},
+{q:"Single Bus connects which parts?", o:["Only CPU","CPU, Memory and I/O","Only Monitor","Only Keyboard"], ans:"CPU, Memory and I/O"},
+{q:"Disadvantage of Single Bus?", o:["Very fast","Only 1 data at a time, so slow","Very costly","No disadvantage"], ans:"Only 1 data at a time, so slow"}
+]},
+"Logic Circuits": {def:"Circuits made from gates like AND, OR, NOT which take 0 and 1 as input and give 0 or 1 as output.", qs:[
+{q:"AND gate gives 1 when?", o:["Both inputs are 1","Both inputs are 0","One input is 0","Any input is 0"], ans:"Both inputs are 1"},
+{q:"NOT gate does what?", o:["0 to 0","1 to 1","0 to 1 and 1 to 0","Adds numbers"], ans:"0 to 1 and 1 to 0"},
+{q:"OR gate gives 0 when?", o:["Both inputs are 1","Both inputs are 0","One is 1","One is 0"], ans:"Both inputs are 0"},
+{q:"XOR gives 1 when?", o:["Inputs are same","Inputs are different","Both are 0","Both are 1"], ans:"Inputs are different"}
+]},
+"K-Map": {def:"Karnaugh Map is a method to simplify Boolean expressions and reduce logic gates.", qs:[
+{q:"K-Map full form?", o:["Karnaugh Map","Keyboard Map","Key Map","Knowledge Map"], ans:"Karnaugh Map"},
+{q:"K-Map is used to?", o:["Add numbers","Simplify Boolean expression","Store data","Print data"], ans:"Simplify Boolean expression"}
+]},
+"Binary Arithmetic": {def:"Maths done in binary numbers - 0 and 1 only, like Binary Addition, Subtraction, Multiplication.", qs:[
+{q:"1 Byte = ?", o:["4 Bits","8 Bits","16 Bits","2 Bits"], ans:"8 Bits"},
+{q:"Binary 1 + 1 = ?", o:["1","2","10","11"], ans:"10"},
+{q:"Binary of 5 is?", o:["101","110","100","111"], ans:"101"}
+]},
+"Floating Point": {def:"A method to represent decimal numbers in computer using Mantissa and Exponent, like 1.25 x 10^2.", qs:[
+{q:"Floating Point has how many parts?", o:["1","2 - Mantissa and Exponent","3","4"], ans:"2 - Mantissa and Exponent"},
+{q:"Mantissa is?", o:["Power","Main digits of number","Sign","Base"], ans:"Main digits of number"}
+]}
+},
+"Unit 2 - Instructions": {
+"Instruction Code": {def:"Instruction Code is the binary form of an instruction which CPU can understand. It has two parts - Opcode and Operand. Example: ADD R1, R2.", qs:[
+{q:"Instruction Code has how many parts?", o:["1","2 - Opcode and Operand","3","4"], ans:"2 - Opcode and Operand"},
+{q:"In ADD R1, R2, Opcode is?", o:["R1","R2","ADD","R1,R2"], ans:"ADD"},
+{q:"In ADD R1, R2, Operand is?", o:["ADD","R1, R2","ADD R1","None"], ans:"R1, R2"},
+{q:"Opcode tells?", o:["On whom to work","What work to do","Where to store","When to work"], ans:"What work to do"},
+{q:"Operand tells?", o:["What to do","On whom to work","How to work","Why to work"], ans:"On whom to work"}
+]},
+"Instruction Set": {def:"Instruction Set is the complete collection of all instructions that a CPU can understand and execute.", qs:[
+{q:"Instruction Set is?", o:["One instruction","All instructions CPU can understand","One program","One memory"], ans:"All instructions CPU can understand"}
+]},
+"Instruction Cycle": {def:"Instruction Cycle is the process of Fetch, Decode, Execute and Store to complete one instruction.", qs:[
+{q:"Instruction Cycle steps are?", o:["Fetch, Decode, Execute, Store","Add, Sub, Mul, Div","Load, Save, Print","Start, Stop"], ans:"Fetch, Decode, Execute, Store"},
+{q:"In Fetch, what happens?", o:["Work is done","Instruction is brought from Memory","Result is stored","Decoding happens"], ans:"Instruction is brought from Memory"},
+{q:"In Decode, what happens?", o:["CPU understands what to do","Work is done","Instruction is fetched","Result stored"], ans:"CPU understands what to do"},
+{q:"In Execute, what happens?", o:["Actual work like ADD is done","Instruction is fetched","Decoding","Storing"], ans:"Actual work like ADD is done"},
+{q:"PC full form?", o:["Program Counter","Personal Computer","Program Code","Process Counter"], ans:"Program Counter"},
+{q:"IR full form?", o:["Instruction Register","Internal Register","Input Register","Internet Register"], ans:"Instruction Register"}
+]},
+"Addressing Modes": {def:"Addressing Mode tells how to find the address of operand. Like Immediate, Direct, Indirect, Register and Indexed.", qs:[
+{q:"Immediate Addressing - value is?", o:["In Memory","In Instruction itself","In Register","In Hard Disk"], ans:"In Instruction itself"},
+{q:"Direct Addressing gives?", o:["Value","Address of operand","Register","Nothing"], ans:"Address of operand"},
+{q:"Fastest Addressing Mode?", o:["Indirect","Direct","Register Addressing","Indexed"], ans:"Register Addressing"},
+{q:"Slowest Addressing Mode?", o:["Register","Immediate","Indirect Addressing","Direct"], ans:"Indirect Addressing"},
+{q:"Array ke liye best mode?", o:["Direct","Indexed Addressing","Immediate","Register"], ans:"Indexed Addressing"},
+{q:"MOV R1, #5 is example of?", o:["Direct","Immediate","Indirect","Register"], ans:"Immediate"}
+]},
+"Data Path": {def:"Data Path is the path through which data travels between ALU, Registers and Memory.", qs:[
+{q:"Data Path connects?", o:["ALU, Registers, Memory","Keyboard, Mouse","Monitor, Printer","Only CPU"], ans:"ALU, Registers, Memory"},
+{q:"Control Unit gives to Data Path?", o:["Data","Control Signals","Power","Memory"], ans:"Control Signals"}
+]},
+"ALU Design": {def:"ALU Design is the design of Arithmetic Logic Unit which performs arithmetic operations like ADD, SUB and logic operations like AND, OR, NOT.", qs:[
+{q:"ALU full form?", o:["Arithmetic Logic Unit","Advanced Logic Unit","Arithmetic Language Unit","Automatic Logic Unit"], ans:"Arithmetic Logic Unit"},
+{q:"ALU does?", o:["Only Maths","Only Logic","Maths + Logic both","Only Storage"], ans:"Maths + Logic both"}
+]}
+},
+"Unit 3 - Memory": {
+"Memory Hierarchy": {def:"Memory Hierarchy is the arrangement of memory from fastest to slowest - Register, Cache, RAM, Hard Disk.", qs:[
+{q:"Fastest memory?", o:["Hard Disk","RAM","Register","Pen Drive"], ans:"Register"},
+{q:"Slowest memory?", o:["Register","Cache","RAM","Hard Disk"], ans:"Hard Disk"},
+{q:"Order Fast to Slow?", o:["Register > Cache > RAM > Hard Disk","Hard Disk > RAM > Cache > Register","RAM > Register > Cache","Cache > Hard Disk > RAM"], ans:"Register > Cache > RAM > Hard Disk"}
+]},
+"RAM": {def:"Random Access Memory is a temporary volatile memory. It stores data while computer is ON. Data is lost when power is OFF.", qs:[
+{q:"RAM full form?", o:["Read Access Memory","Random Access Memory","Run Access Memory","Real Access Memory"], ans:"Random Access Memory"},
+{q:"RAM is?", o:["Non-Volatile","Volatile","Permanent","ROM"], ans:"Volatile"},
+{q:"When light goes, RAM data?", o:["Remains","Lost","Saved","Doubled"], ans:"Lost"}
+]},
+"ROM": {def:"Read Only Memory is a permanent non-volatile memory. It stores BIOS and data is not lost when power is OFF.", qs:[
+{q:"ROM full form?", o:["Read Only Memory","Random Only Memory","Read One Memory","Real Only Memory"], ans:"Read Only Memory"},
+{q:"ROM is?", o:["Volatile","Non-Volatile","Temporary","RAM"], ans:"Non-Volatile"}
+]},
+"Cache Memory": {def:"Cache is a very fast small memory between CPU and RAM. It stores frequently used data to make CPU faster.", qs:[
+{q:"Cache is between?", o:["CPU and RAM","RAM and Hard Disk","Keyboard and CPU","Monitor and CPU"], ans:"CPU and RAM"},
+{q:"Cache Hit means?", o:["Data not found","Data found in Cache","Data lost","Cache full"], ans:"Data found in Cache"},
+{q:"Cache Miss means?", o:["Data found","Data NOT found in Cache, go to RAM","Data saved","Cache empty"], ans:"Data NOT found in Cache, go to RAM"}
+]},
+"Cache Mapping": {def:"Cache Mapping is the method to decide how data from main memory is placed in cache - Direct, Associative and Set-Associative.", qs:[
+{q:"Cache Mapping types?", o:["Direct, Associative, Set-Associative","RAM, ROM","L1, L2","A, B, C"], ans:"Direct, Associative, Set-Associative"}
+]},
+"Virtual Memory": {def:"Virtual Memory is a technique which uses Hard Disk as extra RAM when RAM is full.", qs:[
+{q:"Virtual Memory uses?", o:["RAM as Hard Disk","Hard Disk as extra RAM","Cache as RAM","ROM as RAM"], ans:"Hard Disk as extra RAM"},
+{q:"Page Fault means?", o:["Page found","Needed Page NOT in RAM","Page saved","Page deleted"], ans:"Needed Page NOT in RAM"}
+]},
+"Associative Memory": {def:"Associative Memory is a memory where data is searched by its content, not by its address.", qs:[
+{q:"Associative Memory searches by?", o:["Address","Content","Size","Colour"], ans:"Content"}
+]},
+"Secondary Storage": {def:"Secondary Storage is a permanent storage like Hard Disk, SSD and Pen Drive to store data for long time.", qs:[
+{q:"Example of Secondary Storage?", o:["RAM","Cache","Hard Disk","Register"], ans:"Hard Disk"}
+]}
+},
+"Unit 4 - I/O": {
+"Programmed I/O": {def:"Programmed I/O is a method where CPU continuously checks if the I/O device is ready for data transfer. CPU time is wasted in this method.", qs:[
+{q:"In Programmed I/O, CPU does?", o:["Other work","Continuously checks device","Sleeps","Transfers via DMA"], ans:"Continuously checks device"},
+{q:"Disadvantage?", o:["CPU time wasted","Very fast","CPU free","No disadvantage"], ans:"CPU time wasted"}
+]},
+"Memory Mapped I/O": {def:"Memory Mapped I/O is a method where I/O devices are given memory addresses like memory, so CPU can access them like memory.", qs:[
+{q:"In Memory Mapped I/O, device gets?", o:["Memory Address","No Address","CPU Address","Cache Address"], ans:"Memory Address"}
+]},
+"Interrupt Driven I/O": {def:"Interrupt Driven I/O is a method where I/O device sends an Interrupt signal to CPU when it is ready. CPU does other work till then.", qs:[
+{q:"In Interrupt I/O, who informs CPU?", o:["CPU itself","Device sends Interrupt","Memory","User"], ans:"Device sends Interrupt"},
+{q:"Advantage?", o:["CPU time wasted","CPU does other work till device ready","Slow","Costly"], ans:"CPU does other work till device ready"}
+]},
+"DMA": {def:"Direct Memory Access is a method where data is transferred directly between Memory and I/O device without CPU. CPU remains free.", qs:[
+{q:"DMA full form?", o:["Direct Memory Access","Direct Memory Address","Data Memory Access","Digital Memory Access"], ans:"Direct Memory Access"},
+{q:"In DMA, CPU is?", o:["Busy","Free","Stopped","Sleeping"], ans:"Free"},
+{q:"DMA transfers between?", o:["CPU and ALU","Memory and I/O directly","RAM and ROM","Cache and CPU"], ans:"Memory and I/O directly"}
+]},
+"Synchronous Transfer": {def:"Synchronous Transfer is a data transfer where Sender and Receiver use the same clock for sending and receiving data.", qs:[
+{q:"Synchronous Transfer uses?", o:["Different clock","Same clock","No clock","Two clocks"], ans:"Same clock"}
+]}
+}
+};
+
+function shuffle(arr){ for(let i=arr.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]];} return arr; }
+
+let units = Object.keys(DATA);
+let unitSel = document.getElementById('unit');
+units.forEach(u=>{ let o=document.createElement('option'); o.value=u; o.textContent=u; unitSel.appendChild(o); });
+loadTopics();
+function loadTopics(){
+  let u = unitSel.value; let tSel=document.getElementById('topic'); tSel.innerHTML='';
+  Object.keys(DATA[u]).forEach(t=>{ let o=document.createElement('option'); o.value=t; o.textContent=t; tSel.appendChild(o); });
+  showDef();
+}
+function showDef(){
+  let u=unitSel.value, t=document.getElementById('topic').value;
+  document.getElementById('defBox').innerHTML = `<div class="definition"><b>📖 ${t} - Definition:</b><br>${DATA[u][t].def}</div>`;
+}
+let timeLeft=600, timerInt;
+function startQuiz(){
+  let u=unitSel.value, t=document.getElementById('topic').value;
+  let qs = DATA[u][t].qs;
+  document.getElementById('quizCard').classList.remove('hidden');
+  document.getElementById('quizTitle').innerText = `${t} - ${qs.length} Questions | Twin is asking...`;
+  let html='';
+  qs.forEach((item, idx)=>{
+    let shuffled = shuffle([...item.o]);
+    html+=`<div class="qbox"><b>Q${idx+1}. ${item.q}</b><br>`;
+    shuffled.forEach(opt=>{
+      html+=`<button class="opt" onclick="check(this,'${item.ans.replace(/'/g,"")}')">${opt}</button>`;
+    });
+    html+=`</div>`;
+  });
+  document.getElementById('questions').innerHTML=html;
+  document.getElementById('finalScore').classList.add('hidden');
+  clearInterval(timerInt); timeLeft=600;
+  timerInt=setInterval(()=>{ timeLeft--; let m=Math.floor(timeLeft/60), s=timeLeft%60; document.getElementById('timer').innerText=`⏰ Time Left: ${m}:${s<10?'0':''}${s}`; if(timeLeft<=0){clearInterval(timerInt); alert('10 Minutes Over! Time Up!');} },1000);
+  window.scrollTo({top: document.getElementById('quizCard').offsetTop, behavior:'smooth'});
+}
+function check(btn, correct){
+  let parent = btn.parentElement;
+  if(parent.dataset.done) return; parent.dataset.done=1;
+  let all = parent.querySelectorAll('.opt');
+  all.forEach(b=>{ if(b.innerText===correct) b.classList.add('correct'); });
+  if(btn.innerText!==correct) btn.classList.add('wrong');
+  else { let p=parseInt(localStorage.getItem('points')||0)+10; localStorage.setItem('points',p); document.getElementById('pointBadge').innerText=`⭐ Points: ${p}`; }
+}
+function finish(){
+  let streak=parseInt(localStorage.getItem('streak')||0)+1;
+  localStorage.setItem('streak',streak);
+  document.getElementById('streakBadge').innerText=`🔥 Streak: ${streak}`;
+  let u=unitSel.value, t=document.getElementById('topic').value;
+  localStorage.setItem('lastTopic', t);
+  localStorage.setItem('lastUnit', u);
+  document.getElementById('reviseText').innerText=`Yesterday you studied: ${t} - ${DATA[u][t].def}`;
+  document.getElementById('finalScore').innerText=`🎉 Done! 10 Minutes Completed! Streak Saved!`;
+  document.getElementById('finalScore').classList.remove('hidden');
+  clearInterval(timerInt);
+  alert('Great! 10 Minutes Completed! Twin is proud of you!');
+}
+function reviseYesterday(){
+  let t=localStorage.getItem('lastTopic'), u=localStorage.getItem('lastUnit');
+  if(!t){ alert('Kal koi topic nahi padha tha. Aaj ek topic padh lo, kal yahan aayega.'); return; }
+  unitSel.value=u; loadTopics(); document.getElementById('topic').value=t; showDef(); startQuiz();
+}
+let sp=localStorage.getItem('points')||0, ss=localStorage.getItem('streak')||0;
+document.getElementById('pointBadge').innerText=`⭐ Points: ${sp}`;
+document.getElementById('streakBadge').innerText=`🔥 Streak: ${ss}`;
+if(localStorage.getItem('lastTopic')) document.getElementById('reviseText').innerText=`Yesterday you studied: ${localStorage.getItem('lastTopic')} - Revise it today!`;
+</script>
+</body>
+  </html>
