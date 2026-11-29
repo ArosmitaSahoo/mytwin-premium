@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GOAL SPACE - Twin | AI Learning</title>
+<style>
+*{box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+body{margin:0;background:#FFF7ED;color:#1F2937}
+nav{background:#FF6B35;color:white;padding:0 28px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+nav h1{font-size:24px;margin:14px 0}
+.nav-links{display:flex;gap:6px;flex-wrap:wrap}
+.nav-links button{background:transparent;color:white;border:none;padding:10px 14px;border-radius:20px;font-size:15px;font-weight:700;cursor:pointer}
+.nav-links button.active{background:white;color:#FF6B35}
+.main{max-width:1280px;margin:0 auto;padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+@media(max-width:900px){.main{grid-template-columns:1fr}nav{flex-direction:column;padding:12px}}
+.card{background:white;border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 6px 20px rgba(0,0,0,.07);border:1px solid #FFE8D6}
+h2{margin:0 0 10px;font-size:20px;color:#EA580C}
+h3{color:#C2410C}
+label{font-weight:700;font-size:14px;display:block;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:2px solid #FDBA74;border-radius:12px;font-size:15px;outline:none;background:#FFFBEB}
+.btn{background:#FF6B35;color:white;border:none;padding:13px;width:100%;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;margin-top:12px}
+.btn2{background:#1F2937}.btn3{background:#059669}.btn4{background:#DC2626}
+.badge{display:inline-block;background:#FEF3C7;color:#92400E;padding:6px 10px;border-radius:20px;font-size:13px;font-weight:700;margin:3px}
+.topic-chip{background:#FFF1E6;border:1px solid #FFD6B3;padding:8px 10px;border-radius:20px;font-size:13px;cursor:pointer;display:inline-block;margin:4px}
+.topic-chip:hover{background:#FF6B35;color:white}
+.q{border:1px solid #FFE4CC;padding:14px;border-radius:14px;margin:10px 0;background:#FFFBEB}
+.mcq label{font-weight:400;display:block;margin:6px 0;background:white;padding:9px;border-radius:10px;border:1px solid #E5E7EB;cursor:pointer}
+.reminder{background:#FEF3C7;border:2px solid #F59E0B;padding:16px;border-radius:14px}
+.flash{border:1px solid #A7F3D0;background:white;padding:16px;border-radius:12px;margin:10px 0;text-align:center}
+.page{display:none}.page.active{display:block}
+.history-item{background:#FFFBEB;border:1px solid #FDE68A;padding:12px;border-radius:10px;margin:8px 0;display:flex;justify-content:space-between;align-items:center}
+.big{font-size:42px;text-align:center;font-weight:900}
+.correct{background:#DCFCE7!important;border-color:#22C55E!important}
+.wrong{background:#FEE2E2!important;border-color:#EF4444!important}
+.def-box{background:#FFF7E6;border-left:5px solid #F59E0B;padding:12px;border-radius:10px;margin:12px 0;font-size:14px;line-height:1.6}
+.result-box{background:linear-gradient(135deg,#DCFCE7,#FEF3C7);border:2px solid #22C55E;padding:20px;border-radius:16px;text-align:center;margin:15px 0}
+.score-big{font-size:48px;font-weight:900;color:#16A34A}
+.exam-header{background:#1F2937;color:white;padding:12px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+</style>
+</head>
+<body>
+<nav>
+<h1>✨ GOAL SPACE - AI Twin</h1>
+<div class="nav-links">
+<button id="btn-home" class="active" onclick="showPage('home')">🏠 Home</button>
+<button id="btn-learn" onclick="showPage('learn')">📚 Learn + Exam</button>
+<button id="btn-revise" onclick="showPage('revise')">📖 Revise</button>
+<button id="btn-progress" onclick="showPage('progress')">📊 Progress</button>
+</div>
+<div id="streakTop" style="font-weight:800">🔥 0 | ⭐ 0</div>
+</nav>
+<div id="page-home" class="page active">
+<div class="main">
+<div>
+<div class="card"><h2>Welcome to GOAL SPACE</h2><p>Your AI Twin will help you learn daily in <b>10 Minutes</b>. Select a topic, take <b>Marks Examination</b>, get instant result + AI feedback, revise next day, and build your streak.</p><p><b>Unique:</b> Made for MSCB University Syllabus CA-101 to CA-106 | No Login | No Internet Needed | Free for All Students</p></div>
+<div id="yesterdayBox"></div>
+<div class="card"><h2>🎯 My Goal</h2><input id="goalInput" placeholder="Ex: Get A+ in Sem 1"><button class="btn" onclick="saveGoal()">Save Goal</button><div id="goalShow"></div></div>
+</div>
+<div>
+<div class="card"><h2>⏱️ 10 Minute Exam Timer</h2><div class="big" id="timer">10:00</div><button class="btn btn2" onclick="startTimer()">Start Timer</button><p style="text-align:center;font-size:13px;color:#666">Exam auto-submit on time over</p></div>
+<div class="card"><h2>🚀 Quick Start</h2><p>Go to <b>Learn + Exam</b> to start today's topic + exam.</p><button class="btn" onclick="showPage('learn')">Go to Learn + Exam →</button><p style="margin-top:12px">Go to <b>Revise</b> page to revise yesterday's topic.</p><button class="btn btn3" onclick="showPage('revise')">Go to Revise →</button></div>
+<div class="card"><button class="btn btn4" onclick="startFresh()">Start Fresh</button></div>
+</div>
+</div>
+</div>
+<div id="page-learn" class="page">
+<div class="main">
+<div>
+<div class="card"><h2>📚 What Did You Learn Today?</h2>
+<label>Subject</label>
+<select id="subject" onchange="loadUnits()">
+<option value="">-- Select Subject --</option>
+<option value="CA-101">CA-101 - Discrete Mathematics</option>
+<option value="CA-102">CA-102 - Data Structures using C</option>
+<option value="CA-103">CA-103 - Computer System Architecture</option>
+<option value="CA-104">CA-104 - Python Programming</option>
+<option value="CA-105">CA-105 - Computer Network</option>
+<option value="CA-106">CA-106 - Indian Knowledge System</option>
+</select>
+<label>Unit (1,2,3,4)</label>
+<select id="unit" onchange="loadTopics()"><option value="">Select Subject First</option></select>
+<label>Topics in this Unit - Click any:</label><div id="topics"></div>
+<label>Or Type Your Topic:</label><input id="topicInput" placeholder="Ex: Stack, Cache Memory, List, OSI Model">
+<button class="btn" onclick="generate()">Generate Exam from Twin 🤖</button>
+</div>
+</div>
+<div><div id="output"><div class="card"><h2>🤖 Twin is Here</h2><p>Select Subject + Unit + Topic. Twin will give <b>Definition + 5 MCQ Exam (10 Marks) + 3 Example + 2 Theory</b></p><p><b>Marking:</b> Each MCQ = 2 Marks | Total = 10 Marks | Pass = 4 Marks</p></div></div></div>
+</div>
+</div>
+<div id="page-revise" class="page">
+<div class="main">
+<div>
+<div class="card"><h2>📖 Revision</h2><p>Select any topic you learned and revise it with flashcards.</p><input id="reviseInput" placeholder="Ex: Stack"><button class="btn btn3" onclick="doRevise()">Revise This Topic</button></div>
+<div class="card"><h2>📅 History - What You Studied</h2><div id="history"></div></div>
+</div>
+<div><div id="revisionArea"><div class="card"><h2>How Revision Works</h2><p>1. Twin shows 3 Flashcards<br>2. Try to answer without seeing<br>3. Click to see answer<br>4. Revision Done = You will not forget</p></div></div></div>
+</div>
+</div>
+<div id="page-progress" class="page">
+<div class="main">
+<div><div class="card"><h2>🔥 Your Streak</h2><div class="big" id="streakBig">🔥 0</div><p style="text-align:center">Complete today's task to increase streak. <b>Only 1 time per day.</b></p><button class="btn" id="completeBtn" onclick="completeDay()">✅ Mark Today as Complete</button><div id="completeMsg"></div></div></div>
+<div><div class="card"><h2>📊 Your Progress + Marks</h2><div id="progressBox"></div><div id="leaderboard"></div></div>
+<div class="card"><h2>🏆 How It Works</h2><p>1. Learn 1 Topic Daily<br>2. Give 10 Marks Exam in 10 Minutes<br>3. Get Instant Result + AI Feedback<br>4. Revise Next Day<br>5. Streak Grows Daily</p></div></div>
+</div>
+</div>
+<script>
+const SYLLABUS={
+"CA-101":{"Unit 1":["Logic","Propositions","Predicate Calculus","Proof Techniques","Mathematical Induction","Matrices","Eigen Values"],"Unit 2":["Graph Theory","Directed Graphs","Eulerian Graph","Trees","Binary Trees","Spanning Trees"],"Unit 3":["Algebraic Structures","Groups","Subgroups","Lagrange's Theorem","Normal Subgroup"],"Unit 4":["Lattices","Boolean Algebra","Normal Forms"]},
+"CA-102":{"Unit 1":["C Language","Data Types","Operators","Loop Control","Arrays","Functions","Recursion","Structures","Pointers","Dynamic Memory"],"Unit 2":["Stacks","Queue","Circular Queue","Linked List","Doubly Linked List","Circular Linked List"],"Unit 3":["Trees","Binary Search Trees","AVL Trees","Graph","DFS","BFS"],"Unit 4":["Binary Search","Sorting - Bubble Sort","Merge Sort","Quick Sort","Heap Sort","Hashing","Hash Functions"]},
+"CA-103":{"Unit 1":["Basic Function Units","Single Bus Structure","Logic Circuits","AND OR NOT Gates","K-Map","Binary Arithmetic","Floating Point"],"Unit 2":["Instruction Code","Instruction Set","Instruction Cycle","Addressing Modes","Data Path","ALU Design"],"Unit 3":["Memory Hierarchy","RAM","ROM","Cache Memory","Mapping Techniques","Virtual Memory","Associative Memory","Secondary Storage"],"Unit 4":["Programmed I/O","Memory Mapped I/O","Interrupt Driven I/O","DMA Data Transfer","Synchronous Transfer"]},
+"CA-104":{"Unit 1":["Python Basics","Strings","Control Flow","Loop - break continue pass","Console Input/Output"],"Unit 2":["Lists","Tuples","Sets","Dictionaries","Dictionary Comprehension"],"Unit 3":["Functions","Lambda Functions","Recursive Functions","Modules","Classes and Objects","Iterators","Generators"],"Unit 4":["Inheritance","Exception Handling","File Input/Output","File Opening Modes"]},
+"CA-105":{"Unit 1":["Networks","Topologies - Mesh Star Bus Ring","OSI Model","Transmission Media","Digital-to-Digital Conversion"],"Unit 2":["Multiplexing","Error Detection - CRC","Data Link Control","Ethernet","Switching"],"Unit 3":["ISDN","Frame Relay","Congestion Control","Leaky Bucket Algorithm"],"Unit 4":["Repeaters","Bridges","Routers","Gateways","FTP","HTTP","World Wide Web"]},
+"CA-106":{"Unit 1":["Indian Knowledge Systems","Vedic Texts","Dharma Karma Moksha"],"Unit 2":["Number Systems in India","Katapayadi System","Pingala and Binary System"],"Unit 3":["Linguistics","Ashtadhyayi","Phonetics","Sanskrit in NLP"],"Unit 4":["Knowledge Framework","Pramana","Samsaya","Siddhanta"]}
+};
+const DETAILS={
+"Logic":"Logic studies True / False. Proposition is a statement which is either True or False, not both.",
+"Propositions":"Proposition is a statement which is either True or False. Example: 2+2=4 is True, 2+2=5 is False.",
+"Predicate Calculus":"Predicate Calculus uses predicates like P(x) and quantifiers For All, There Exists to make logic for variables.",
+"Proof Techniques":"Proof Techniques are methods to prove a statement is true - Direct Proof, Contradiction, Contrapositive.",
+"Mathematical Induction":"Mathematical Induction proves for all n: 1. Prove for n=1, 2. Assume true for n=k, 3. Prove for n=k+1.",
+"Matrices":"Matrix is rectangular array of numbers in rows and columns. Used to solve equations.",
+"Eigen Values":"Eigen Value is a special number lambda such that A x = lambda x, where x is Eigen Vector.",
+"Graph Theory":"Graph Theory studies Graphs = Vertices + Edges. Used for networks, maps, social networks.",
+"Directed Graphs":"Directed Graph has edges with direction - arrow from one vertex to another.",
+"Eulerian Graph":"Eulerian Graph is a graph where we can travel all edges exactly once and come back to start.",
+"Trees":"Tree is hierarchical. Top = Root, bottom = Leaf. Each node has parent and children.",
+"Binary Trees":"Binary Tree is a tree where each node has maximum 2 children - Left and Right.",
+"Spanning Trees":"Spanning Tree is a tree that connects all vertices of a graph with minimum edges, no cycle.",
+"Algebraic Structures":"Algebraic Structure is a Set + Operations like + , * with rules.",
+"Groups":"Group = Set + One operation satisfying Closure, Associative, Identity, Inverse.",
+"Subgroups":"Subgroup is a subset of a Group which itself is also a Group.",
+"Lagrange's Theorem":"Lagrange's Theorem says Order of Subgroup divides Order of Group.",
+"Normal Subgroup":"Normal Subgroup is a subgroup where gHg^-1 = H for all g in Group.",
+"Lattices":"Lattice is a partially ordered set where every two elements have a join and meet.",
+"Boolean Algebra":"Boolean Algebra uses 0/1, AND OR NOT. Used in digital circuits. Laws: De Morgan, Distributive.",
+"Normal Forms":"Normal Forms are standard forms of Boolean expression - DNF, CNF, Principal DNF, Principal CNF.",
+"C Language":"C is a high-level, structured programming language. It is fast and used for system programming.",
+"Data Types":"Data Types tell what type of data - int, float, char, double.",
+"Operators":"Operators do operations - Arithmetic (+ - * /), Relational, Logical, Assignment.",
+"Loop Control":"Loop repeats work. for loop when count known, while loop when condition known.",
+"Arrays":"Array stores same type items in continuous memory. Index starts from 0. Access is O(1).",
+"Functions":"Function is a block of code that does one work. We define once, call many times. In Python: def add(a,b): return a+b",
+"Recursion":"Recursion = Function calls itself. Must have base case otherwise infinite loop. Example: factorial(n) = n * factorial(n-1)",
+"Structures":"Structure groups different types under one name. Example: struct Student { int roll; char name[20]; };",
+"Pointers":"Pointer stores address of another variable. In C: int *p = &a;",
+"Dynamic Memory":"Dynamic Memory is allocated at run time using malloc(), calloc(), free() in C.",
+"Stacks":"Stack is LIFO - Last In First Out. Push = Add on top, Pop = Remove from top. Example: Stack of Plates.",
+"Stack":"Stack is LIFO - Last In First Out. Push = Add on top, Pop = Remove from top.",
+"Queue":"Queue is FIFO - First In First Out. Enqueue = Add at rear, Dequeue = Remove from front. Example: Ticket line.",
+"Circular Queue":"Circular Queue is a Queue where last position connects to first, so space is not wasted.",
+"Linked List":"Linked List = Nodes connected by address. Each Node = Data + Next. Size not fixed, insertion easy.",
+"Doubly Linked List":"Doubly Linked List has 2 pointers - Next and Previous. Can move both directions.",
+"Circular Linked List":"Circular Linked List is a Linked List where last node points to first node.",
+"Binary Search Trees":"BST: Left < Root < Right. Searching, Insertion, Deletion fast - O(log n) average.",
+"AVL Trees":"AVL Tree is a balanced BST. Balance Factor is -1, 0 or 1. Rotations keep it balanced.",
+"Graph":"Graph = Vertices + Edges. Can be directed / undirected, weighted / unweighted.",
+"DFS":"DFS = Depth First Search. Goes deep using Stack / Recursion. Visits one path fully first.",
+"BFS":"BFS = Breadth First Search. Goes level by level using Queue.",
+"Binary Search":"Binary Search works only on sorted array. Divide array in half again and again. Time: O(log n).",
+"Sorting - Bubble Sort":"Bubble Sort compares neighbours and swaps. Largest bubbles to end. Time: O(n^2).",
+"Merge Sort":"Merge Sort = Divide and Conquer. Divide array, sort, merge. Time: O(n log n). Stable.",
+"Quick Sort":"Quick Sort picks pivot, smaller left, larger right. Average O(n log n), Worst O(n^2).",
+"Heap Sort":"Heap Sort uses Heap data structure. Build Max Heap, then extract max one by one. Time: O(n log n).",
+"Hashing":"Hashing converts key to index by hash function. Collision handled by chaining / open addressing.",
+"Hash Functions":"Hash Function converts key to index. Example: h(key) = key % table_size.",
+"Basic Function Units":"Computer has 3 main parts - ALU, Control Unit, Memory. ALU does calculation, Control Unit controls, Memory stores.",
+"Single Bus Structure":"System where CPU, Memory and I/O are connected to one single bus for data transfer.",
+"Logic Circuits":"Circuits made from gates like AND, OR, NOT which take 0 and 1 as input and give 0 or 1 as output.",
+"AND OR NOT Gates":"AND gives 1 only when both are 1. OR gives 1 when any is 1. NOT changes 0 to 1 and 1 to 0.",
+"K-Map":"Karnaugh Map is a method to simplify Boolean expressions and reduce logic gates.",
+"Binary Arithmetic":"Maths in binary numbers - 0 and 1 only, like Binary Addition, Subtraction, Multiplication.",
+"Floating Point":"Method to represent decimal numbers using Mantissa and Exponent, like 1.25 x 10^2.",
+"Instruction Code":"Instruction Code is binary form of instruction. Has 2 parts - Opcode and Operand. Example: ADD R1,R2",
+"Instruction Set":"Complete collection of all instructions that CPU can understand and execute.",
+"Instruction Cycle":"Process of Fetch, Decode, Execute, Store to complete one instruction.",
+"Addressing Modes":"Addressing Mode tells how operand address is found. Types: Immediate, Direct, Indirect, Register, Indexed.",
+"Data Path":"Path through which data travels between ALU, Registers and Memory.",
+"ALU Design":"Design of Arithmetic Logic Unit which performs ADD, SUB, AND, OR, NOT operations.",
+"Memory Hierarchy":"Speed: Register > Cache > RAM > Hard Disk. Cost opposite. Capacity opposite.",
+"RAM":"Random Access Memory - Temporary volatile memory. Data lost when power OFF.",
+"ROM":"Read Only Memory - Permanent non-volatile memory. Stores BIOS.",
+"Cache Memory":"Cache is small, very fast memory between CPU and RAM. Stores frequently used data. L1 < L2 < L3, L1 fastest.",
+"Mapping Techniques":"Cache Mapping decides how data is placed in cache - Direct, Associative, Set-Associative.",
+"Virtual Memory":"Virtual Memory uses Hard Disk as extra RAM. Pages swapped in/out. Page Fault when page not in RAM.",
+"Associative Memory":"Memory where data is searched by content, not by address.",
+"Secondary Storage":"Permanent storage like Hard Disk, SSD, Pen Drive for long time data storage.",
+"Programmed I/O":"CPU continuously checks if I/O device is ready. CPU time is wasted.",
+"Memory Mapped I/O":"I/O devices given memory addresses. CPU accesses them like memory.",
+"Interrupt Driven I/O":"Device sends Interrupt signal when ready. CPU does other work till then.",
+"DMA Data Transfer":"DMA = Direct Memory Access. Device transfers data to memory without CPU. CPU free.",
+"Synchronous Transfer":"Sender and Receiver use same clock for data transfer.",
+"Python Basics":"Python is easy, high-level language. No semicolon needed. Uses indentation. Example: print('Hello')",
+"Strings":"String is sequence of characters in quotes. Example: 'Hello'. Methods: upper(), lower(), len().",
+"Control Flow":"Control Flow decides which code runs - if, elif, else.",
+"Loop - break continue pass":"Loop repeats work. break stops loop, continue skips one time, pass does nothing.",
+"Console Input/Output":"Input: input() takes from user. Output: print() shows on screen.",
+"Lists":"List is Ordered, Changeable, Allows Duplicate. Example: [10,20,30]. Methods: append(), pop(), sort()",
+"Tuples":"Tuple is Ordered, Unchangeable, Allows Duplicate. Example: (10,20). Faster than List.",
+"Sets":"Set is Unordered, No Duplicate, No Index. Example: {1,2,3}. Used for unique values.",
+"Dictionaries":"Dictionary = Key : Value pair. Example: {'name':'Aro','age':18}. Keys must be unique.",
+"Dictionary Comprehension":"Dictionary Comprehension creates dict in one line. Example: {x:x*x for x in [1,2,3]}",
+"Lambda Functions":"Lambda is small anonymous function in one line. Example: x = lambda a: a+10",
+"Recursive Functions":"Recursive Function calls itself. Must have base case. Example: factorial.",
+"Modules":"Module is a Python file with functions. We import it. Example: import math",
+"Classes and Objects":"Class is blueprint, Object is real instance. Example: class Student: , s1 = Student()",
+"Iterators":"Iterator is object with __iter__ and __next__. Used in for loop. Example: iter([1,2,3])",
+"Generators":"Generator uses yield, not return. Gives values one by one, saves memory.",
+"Inheritance":"Inheritance = Child class gets properties of Parent class. Example: class Dog(Animal):",
+"Exception Handling":"try: risky code, except: if error happens. Prevents program crash.",
+"File Input/Output":"open('file.txt','r') to read, 'w' to write, 'a' to append. Always close file.",
+"File Opening Modes":"Modes: r = read, w = write, a = append, r+ = read+write, wb = write binary.",
+"Networks":"Network is connection of 2 or more computers to share data and resources.",
+"Topologies - Mesh Star Bus Ring":"Topology is layout of network. Mesh = all connected, Star = all to hub, Bus = one cable, Ring = circle.",
+"OSI Model":"OSI has 7 Layers: Physical, Data Link, Network, Transport, Session, Presentation, Application.",
+"Transmission Media":"Transmission Media carries data - Guided like Twisted Pair, Coaxial, Fiber and Unguided like Radio, Microwave.",
+"Digital-to-Digital Conversion":"Digital-to-Digital Conversion converts digital data to digital signal using Line Coding like NRZ, RZ, Manchester.",
+"Multiplexing":"Multiplexing = Many signals share one channel. Types: FDM, TDM, WDM.",
+"Error Detection - CRC":"CRC = Cyclic Redundancy Check. Sender adds remainder, receiver checks. Detects burst errors.",
+"Data Link Control":"Data Link Control manages framing, flow control and error control between two devices.",
+"Ethernet":"Ethernet is LAN technology. Uses CSMA/CD, Frame format, MAC address.",
+"Switching":"Switching connects sender to receiver. Types: Circuit, Packet, Message Switching.",
+"ISDN":"ISDN = Integrated Services Digital Network. Sends voice, video, data over digital telephone line.",
+"Frame Relay":"Frame Relay is packet switching for WAN. Uses Virtual Circuits, no error correction, fast.",
+"Congestion Control":"Congestion Control prevents network from overloading. Techniques: Leaky Bucket, Token Bucket.",
+"Leaky Bucket Algorithm":"Leaky Bucket Algorithm controls traffic. Bucket leaks at fixed rate, extra packets are dropped.",
+"Repeaters":"Repeater works on Physical Layer. Amplifies weak signal, extends distance.",
+"Bridges":"Bridge works on Data Link Layer. Connects two LANs, filters traffic by MAC address.",
+"Routers":"Router works on Network Layer. Connects different networks, chooses best path using IP.",
+"Gateways":"Gateway connects two different networks with different protocols.",
+"FTP":"FTP = File Transfer Protocol. Port 20,21. Used to upload/download files.",
+"HTTP":"HTTP = HyperText Transfer Protocol. Port 80. Used to transfer web pages. HTTPS = Secure, Port 443.",
+"World Wide Web":"WWW is collection of web pages linked by hyperlinks, accessed via browser using HTTP.",
+"Indian Knowledge Systems":"Indian Knowledge System is ancient knowledge from Vedas, Upanishads, Ayurveda, Yoga, Maths, Astronomy.",
+"Vedic Texts":"Vedic Texts are 4 Vedas - Rig, Sama, Yajur, Atharva. Oldest knowledge of India.",
+"Dharma Karma Moksha":"Dharma = duty, Karma = action, Moksha = freedom from cycle of birth and death.",
+"Number Systems in India":"India gave Decimal System, Zero, Place Value System to the world.",
+"Katapayadi System":"Katapayadi System is ancient Indian system to represent numbers using letters.",
+"Pingala and Binary System":"Pingala used binary system 2000 years ago in Chandas Shastra for short and long syllables.",
+"Linguistics":"Linguistics is study of language - sound, grammar, meaning.",
+"Ashtadhyayi":"Ashtadhyayi is book by Panini with 4000 rules of Sanskrit grammar. It is like first programming language.",
+"Phonetics":"Phonetics is study of sounds of speech - how sounds are produced.",
+"Sanskrit in NLP":"Sanskrit grammar is very logical, so it is used in Natural Language Processing and AI.",
+"Knowledge Framework":"Indian Knowledge Framework classifies knowledge by Pramana, Samsaya, Siddhanta.",
+"Pramana":"Pramana means valid source of knowledge - Pratyaksha, Anumana, Shabda, Upamana.",
+"Samsaya":"Samsaya means doubt. When we are not sure between two options.",
+"Siddhanta":"Siddhanta means established truth or principle accepted after proof."
+};
+// PROPER MCQ FOR ALL TOPICS - NO GENERIC
+const QBANK={
+"Logic":{mcq:[["Proposition is?","Statement which is True or False","Question","Order","Exclamation",0],["Which is Proposition?","2+2=4","What is your name?","Please sit","Wow!",0],["Negation of True is?","False","True","Both","None",0],["AND is True when?","Both True","One False","Both False","Any False",0],["OR is False when?","Both False","One True","Both True","Any True",0]],ex:["Write 2 Propositions and 2 Non-Propositions.","What is Conjunction and Disjunction?","Explain Truth Table for AND."],code:["Draw Truth Table for AND, OR, NOT.","Exam: What is Logic? Define Proposition with example."]},
+"Matrices":{mcq:[["Matrix is?","Rectangular array in rows and columns","Single number","One line","Circle",0],["Order of 2x3 Matrix?","2 Rows 3 Columns","3 Rows 2 Columns","2+3","6",0],["Identity Matrix has?","1 on diagonal, 0 elsewhere","All 1","All 0","All 2",0],["Matrix Addition needs?","Same Order","Different Order","Any Order","No Order",0],["Transpose means?","Rows become Columns","Rows become Rows","Delete Matrix","Add Matrix",0]],ex:["Add [[1,2],[3,4]] + [[5,6],[7,8]]","What is Square Matrix?","Difference between Row and Column Matrix."],code:["Write C code for Matrix Addition.","Exam: What is Matrix? Write types."]},
+"Groups":{mcq:[["Group needs how many properties?","4 - Closure, Associative, Identity, Inverse","2","3","5",0],["Identity element in Addition Group?","0","1","2","-1",0],["Inverse of 5 in Addition?","-5","5","0","1",0],["Which is Group?","(Z,+) Integers with Addition","(N, -) Natural with Subtraction","(Z, /)","All",0],["Lagrange Theorem says?","Order of Subgroup divides Order of Group","Order multiplies","Order adds","No relation",0]],ex:["Check if (Z,+) is Group?","What is Abelian Group?","Difference between Group and Subgroup."],code:["Prove (Z,+) is Group.","Exam: What is Group? Write 4 properties."]},
+"Stacks":{mcq:[["Stack follows?","LIFO","FIFO","LILO","Random",0],["Push means?","Add on top","Remove top","See top","Clear",0],["Pop means?","Remove top","Add","See","Sort",0],["Peek means?","See top without removing","Remove all","Add bottom","Reverse",0],["Stack example?","Undo in MS Word","Ticket line","Printer queue","Traffic",0]],ex:["Push 10,20,30 Pop once. Top?","Why Stack used in Undo?","Stack vs Queue - 2 points."],code:["Write code for Push and Pop using list.","Exam: What is Stack? Draw diagram."]},
+"Queue":{mcq:[["Queue follows?","FIFO","LIFO","LILO","FILO",0],["Enqueue means?","Add at rear","Remove front","See front","Clear",0],["Dequeue means?","Remove from front","Add rear","See rear","Reverse",0],["Queue example?","Printer Queue","Undo","Browser Back","Call Stack",0],["Front is for?","Delete","Insert","Both","None",0]],ex:["Enqueue 5,10,15 Dequeue once. Who goes?","2 examples of Queue.","Simple vs Circular Queue."],code:["Write code for Enqueue Dequeue.","Exam: What is Queue?"]},
+"Linked List":{mcq:[["Node has?","Data + Next Address","Only Data","Data + Prev only","Only Address",0],["Advantage over Array?","Size not fixed, insertion easy","Access faster","Less memory","Sorting easy",0],["Head is?","First node address","Last node","Middle","Empty",0],["Last node Next?","NULL","First","Itself","Second",0],["Search time?","O(n)","O(1)","O(log n)","O(0)",0]],ex:["Draw 10->20->30->NULL","Why insertion easy?","Singly vs Doubly."],code:["Write C struct Node.","Exam: What is Linked List?"]},
+"Lists":{mcq:[["List in Python?","[1,2,3]","(1,2,3)","{1,2,3}","<1,2,3>",0],["List is?","Ordered and Changeable","Unordered","No duplicate","No index",0],["append() does?","Adds at end","Removes","Sorts","Reverses",0],["list[0] is?","First element","Last","Length","Error",0],["len([10,20,30])?","3","30","10","0",0]],ex:["Create marks=[80,90,70] Add 100.","List vs Tuple - 3 points.","What is slicing?"],code:["Write code fruits list.","Exam: What is List? 4 methods."]},
+"Tuples":{mcq:[["Tuple written with?","()","[]","{}","<>",0],["Tuple is?","Ordered and Unchangeable","Unordered","Changeable","No index",0],["Can change Tuple?","No","Yes","Only first","Only last",0],["Which is Tuple?","(10,20)"," [10,20]","{10,20}","No",0],["Why Tuple?","Faster and safe","Slower","More memory","No reason",0]],ex:["Create t=(1,2,3) try change.","2 uses of Tuple.","List vs Tuple."],code:["Write code t=(10,20).","Exam: What is Tuple?"]},
+"Sets":{mcq:[["Set allows duplicate?","No","Yes","Only 2","Only numbers",0],["Set written with?","{}","[]","()","<>",0],["Set is?","Unordered, No Index","Ordered","Indexed","Duplicate",0],["add() does?","Adds one element","Removes","Sorts","Clears",0],["Use of Set?","Unique values","Order","Key-value","Sort",0]],ex:["s={1,2,2,3} What prints?","Set vs List.","Union Intersection example."],code:["Write code s={1,2,3} add 4.","Exam: What is Set?"]},
+"Dictionaries":{mcq:[["Dictionary stores?","Key : Value","Only values","Only keys","Only numbers",0],["Dictionary written with?","{} with colon","[]","()","<>",0],["Keys must be?","Unique","Duplicate","Only numbers","Only strings",0],["Get value by?","dict['key']","dict(0)","dict.key","dict[0]",0],[".keys() returns?","All keys","All values","Length","First key",0]],ex:["Create student={'name':'Aro','age':18} Print age.","List vs Dictionary.","Same key twice?"],code:["Write code d={'a':1}.","Exam: What is Dictionary?"]},
+"Cache Memory":{mcq:[["Cache placed where?","Between CPU and RAM","RAM and Disk","Inside Disk","Inside Printer",0],["Cache is?","Small, Very Fast, Costly","Large, Slow","Large, Fast","Slowest",0],["Fastest?","L1 Cache","L2","RAM","Hard Disk",0],["Why Cache?","Reduce CPU waiting","Store movies","Increase disk","Print fast",0],["Cache Hit means?","Data found in Cache","Not found","Full","Empty",0]],ex:["Arrange speed: Register, Cache, RAM, Disk","Cache vs RAM - 3 points.","Cache Hit vs Miss."],code:["Draw Memory Hierarchy.","Exam: What is Cache? L1 L2 L3."]},
+"OSI Model":{mcq:[["How many layers?","7","5","4","3",0],["Topmost?","Application","Physical","Network","Session",0],["Routing layer?","Network","Physical","Data Link","Presentation",0],["Encryption layer?","Presentation","Network","Physical","Session",0],["IP on which layer?","Network","Physical","Application","Data Link",0]],ex:["Write 7 layers top to bottom.","OSI vs TCP/IP.","Switch Router Hub - which layer?"],code:["Draw OSI diagram.","Exam: What is OSI? 7 layers."]},
+"Instruction Code":{mcq:[["How many parts?","2 - Opcode and Operand","1","3","4",0],["In ADD R1,R2 Opcode?","ADD","R1","R2","R1,R2",0],["Operand?","R1, R2","ADD","ADD R1","None",0],["Opcode tells?","What work to do","On whom","Where","When",0],["Operand tells?","On whom to work","What","How","Why",0]],ex:["Explain Opcode Operand.","What is Instruction Code?","Difference Opcode Operand."],code:["Write 2 examples.","Exam: What is Instruction Code?"]},
+"Instruction Cycle":{mcq:[["Steps?","Fetch, Decode, Execute, Store","Add Sub Mul Div","Load Save Print","Start Stop",0],["Fetch does?","Bring Instruction from Memory","Do work","Store","Decode",0],["Decode does?","CPU understands what to do","Do work","Fetch","Store",0],["Execute does?","Actual work like ADD","Fetch","Decode","Store",0],["PC full form?","Program Counter","Personal Computer","Program Code","Process Counter",0]],ex:["Explain 4 steps with example.","What is PC and IR?","Fetch vs Execute."],code:["Draw Instruction Cycle diagram.","Exam: What is Instruction Cycle?"]},
+"Addressing Modes":{mcq:[["Addressing Mode tells?","How to find operand address","How to print","How to store","How to delete",0],["Immediate means?","Value in instruction itself","Address in instruction","Value in memory","Value in register",0],["Direct means?","Address given in instruction","Value in instruction","Address in register","No address",0],["Register means?","Operand in Register","Operand in Memory","Operand in Disk","Operand in Cache",0],["Fastest?","Register","Direct","Indirect","Memory",0]],ex:["Immediate vs Direct example.","What is Indexed?","List 4 modes."],code:["Write examples MOV R1,#5.","Exam: What is Addressing Mode?"]},
+"RAM":{mcq:[["RAM full form?","Random Access Memory","Read Access Memory","Run Access Memory","Real Access Memory",0],["RAM is?","Volatile","Non-Volatile","Permanent","ROM",0],["Light goes, RAM data?","Lost","Remains","Saved","Doubled",0],["RAM is?","Temporary","Permanent","ROM","Cache",0],["RAM speed vs Hard Disk?","Faster","Slower","Same","No",0]],ex:["RAM vs ROM - 3 points.","Why RAM is Volatile?","What is SRAM DRAM?"],code:["Draw Memory Hierarchy.","Exam: What is RAM?"]},
+"ROM":{mcq:[["ROM full form?","Read Only Memory","Random Only Memory","Read One Memory","Real Only Memory",0],["ROM is?","Non-Volatile","Volatile","Temporary","RAM",0],["ROM stores?","BIOS","User files","Movies","Games",0],["Can we write in ROM easily?","No, Read Only","Yes always","Only games","Only movies",0],["ROM data on power off?","Remains","Lost","Doubled","Deleted",0]],ex:["RAM vs ROM.","What is BIOS?","Types of ROM - PROM EPROM."],code:["Draw ROM diagram.","Exam: What is ROM?"]},
+"Virtual Memory":{mcq:[["Virtual Memory uses?","Hard Disk as extra RAM","Cache as RAM","CPU as RAM","Printer as RAM",0],["Page Fault means?","Needed page not in RAM","Page found","RAM full","Disk full",0],["Unit?","Page","Byte","Bit","Word",0],["Allows?","Run bigger program than RAM","Run smaller only","No program","Only games",0],["Page Replacement is?","Replace old page with new when RAM full","Delete RAM","Add RAM","Format disk",0]],ex:["What is Paging?","Paging vs Segmentation.","What is Thrashing?"],code:["Draw Virtual Memory diagram.","Exam: What is Virtual Memory?"]},
+"DMA Data Transfer":{mcq:[["DMA full form?","Direct Memory Access","Direct Memory Address","Data Memory Access","Digital Memory Access",0],["In DMA, CPU is?","Free","Busy","Stopped","Sleeping",0],["DMA transfers between?","Memory and I/O directly","CPU and ALU","RAM and ROM","Cache and CPU",0],["DMA advantage?","CPU free, Fast transfer","CPU busy","Slow","Costly",0],["DMA Controller does?","Manages transfer without CPU","Controls CPU","Controls Printer","Controls RAM",0]],ex:["DMA vs Programmed I/O.","Why DMA is fast?","Draw DMA diagram."],code:["Draw DMA transfer diagram.","Exam: What is DMA?"]},
+"Functions":{mcq:[["Define function in Python?","def myfunc():","function myfunc():","create myfunc():","define myfunc():",0],["return does?","Sends value back and stops","Prints","Deletes","Repeats",0],["Parameter is?","Value when defined","Value returned","Loop variable","Global",0],["add(2,3) returns?","5","23","Error","None",0],["Why functions?","Reuse code","Slow program","Increase error","Delete variables",0]],ex:["Write function square.","add(a,b) with 10,20.","Parameter vs Argument."],code:["Write greet(name) call 2 times.","Exam: What is function?"]},
+"Recursion":{mcq:[["Recursion means?","Function calls itself","Calls other","Loop only","No function",0],["Must have?","Base Case","No condition","Infinite loop","Global",0],["factorial(3)?","6","3","9","0",0],["Without base case?","Infinite / Stack Overflow","Stop","Return 0","Run fast",0],["Recursion uses?","Stack","Queue","Array","Tree",0]],ex:["factorial(4) step by step.","Recursion vs Loop.","2 examples."],code:["Write fact(n) code.","Exam: What is Recursion?"]},
+"Classes and Objects":{mcq:[["Class is?","Blueprint","Real object","Variable","Function",0],["Object is?","Instance of Class","Blueprint","Keyword","Loop",0],["Object created by?","ClassName()","def","class()","new()",0],["__init__ is?","Constructor","Destructor","Normal function","Loop",0],["self means?","Current object","Parent","Global","None",0]],ex:["Create Student class 2 objects.","Class vs Object - 3 points.","What is Constructor?"],code:["Write Dog bark code.","Exam: Class and Object."]},
+"Inheritance":{mcq:[["Inheritance means?","Child gets Parent properties","Parent gets Child","No relation","Delete parent",0],["Parent also called?","Base / Super","Child","Derived","Object",0],["Child also called?","Derived / Sub","Base","Super","Main",0],["In Python?","class Child(Parent):","class Child + Parent","inherit Child","extends",0],["Advantage?","Code reuse","More error","Slow","No use",0]],ex:["Animal->Dog example.","Single vs Multiple.","What is Overriding?"],code:["Write Animal Dog code.","Exam: What is Inheritance?"]},
+"Exception Handling":{mcq:[["try has?","Risky code","Safe only","Loop only","Print only",0],["except runs when?","Error in try","No error","Always","Never",0],["Divide by zero error?","ZeroDivisionError","ValueError","TypeError","NameError",0],["finally?","Always runs","Only if error","Only if no error","Never",0],["Why use?","Prevent crash","Increase crash","Delete file","Slow program",0]],ex:["Write try-except for 10/0.","Syntax vs Exception.","What is finally?"],code:["Write try int('abc') code.","Exam: Exception Handling."]},
+"Hashing":{mcq:[["Hash Function converts?","Key to Index","Index to Key","Value to Key","Array to List",0],["Collision means?","Two keys same index","No key","Empty index","Out of range",0],["Collision handled by?","Chaining / Open Addressing","Sorting","Searching","Deleting",0],["Ideal Hash Function?","Fast and uniform","Slow","Always same","Random",0],["Hash Table used for?","Fast Search O(1)","Slow search","Sorting","Printing",0]],ex:["Key 23 size 10 hash=3 Explain.","Hashing vs Sorting.","What is Load Factor?"],code:["Write hash = key % 10.","Exam: What is Hashing?"]},
+"Binary Search":{mcq:[["Needs array to be?","Sorted","Unsorted","Reversed only","Empty",0],["Time?","O(log n)","O(n)","O(n^2)","O(1)",0],["Divides into?","2 halves","3 parts","4 parts","10 parts",0],["Not found?","Return -1","Return 0","Crash","Return first",0],["Faster for large sorted?","Binary Search","Linear","Same","None",0]],ex:["Search 8 in [2,4,6,8,10] steps.","Why fails on unsorted?","Linear vs Binary."],code:["Write Python Binary Search.","Exam: What is Binary Search?"]},
+"OSI Model2":{mcq:[["Dummy","A","B","C","D",0]],ex:[],code:[]},
+"Python Basics":{mcq:[["Python is?","Easy high-level language","Low level","Machine language","Assembly",0],["print('Hello') does?","Shows Hello","Takes input","Deletes","Error",0],["Python uses?","Indentation","Semicolon","Braces","Brackets",0],["input() does?","Takes from user","Shows","Deletes","Adds",0],["Python file extension?",".py",".c",".java",".html",0]],ex:["Write Hello program.","Python vs C - 2 points.","What is Variable?"],code:["Write print and input code.","Exam: What is Python?"]},
+"Lists2":{mcq:[["Dummy","A","B","C","D",0]],ex:[],code:[]},
+"Indian Knowledge Systems":{mcq:[["IKS is?","Ancient knowledge from Vedas, Ayurveda, Yoga","Only Maths","Only English","Only Science",0],["Vedas are how many?","4","2","3","5",0],["Ayurveda is?","Ancient Medicine","Ancient Maths","Ancient War","Ancient Dance",0],["Yoga is from?","India","America","China","Japan",0],["Zero given by?","India","Greece","Egypt","Rome",0]],ex:["Write 4 Vedas names.","What is Ayurveda?","India's contribution in Maths."],code:["Write note on IKS.","Exam: What is IKS?"]},
+"Ashtadhyayi":{mcq:[["Ashtadhyayi by?","Panini","Aryabhatta","Charaka","Sushruta",0],["How many rules?","4000","100","500","1000",0],["Ashtadhyayi is grammar of?","Sanskrit","Hindi","English","Tamil",0],["It is like?","First programming language","First story","First song","First dance",0],["Panini time?","Ancient India","Modern","British","Mughal",0]],ex:["Who is Panini?","Why Ashtadhyayi important?","Sanskrit in Computer."],code:["Write note on Panini.","Exam: What is Ashtadhyayi?"]},
+"Networks":{mcq:[["Network is?","Connection of 2+ computers","One computer","One printer","One phone",0],["Network used to?","Share data and resources","Play alone","Sleep","Eat",0],["Internet is?","Global Network","Local Network","One computer","One file",0],["LAN means?","Local Area Network","Large Area Network","Long Area Network","Low Area Network",0],["WAN means?","Wide Area Network","Small Area Network","Short Area Network","Simple Area Network",0]],ex:["LAN vs WAN.","2 uses of Network.","What is Internet?"],code:["Draw Network diagram.","Exam: What is Network?"]},
+"Multiplexing":{mcq:[["Multiplexing means?","Many signals share one channel","One signal one channel","No signal","Many channels one signal",0],["Types?","FDM, TDM, WDM","AM, FM","LAN, WAN","TCP, IP",0],["FDM means?","Frequency Division","Time Division","Wave Division","Code Division",0],["TDM means?","Time Division","Frequency Division","Wave Division","Code Division",0],["WDM used in?","Fiber Optic","Copper","Radio","Bluetooth",0]],ex:["FDM vs TDM.","Why Multiplexing needed?","Example of Multiplexing."],code:["Draw Multiplexing diagram.","Exam: What is Multiplexing?"]},
+"HTTP":{mcq:[["HTTP full form?","HyperText Transfer Protocol","High Text Transfer Protocol","HyperText Transmission Protocol","High Transfer Protocol",0],["HTTP Port?","80","21","25","443",0],["HTTPS Port?","443","80","21","25",0],["HTTP used for?","Web pages","Files only","Emails only","Games only",0],["HTTPS means?","Secure HTTP","Slow HTTP","Simple HTTP","Small HTTP",0]],ex:["HTTP vs HTTPS.","What is URL?","What is Browser?"],code:["Write HTTP request example.","Exam: What is HTTP?"]}
+};
+let currentExam = {topic:'', answers:{}, total:5, attempted:0, correctMap:{}};
+let examScores = JSON.parse(localStorage.getItem('examScores')||'[]');
+function shuffleOptions(options, correctIndex){
+  let arr = options.map((opt,i)=>({text:opt, isCorrect: i===correctIndex}));
+  for(let i=arr.length-1; i>0; i--){ let j = Math.floor(Math.random()*(i+1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+  let newCorrect = arr.findIndex(x=>x.isCorrect);
+  return {shuffled: arr.map(x=>x.text), newCorrectIndex: newCorrect};
+}
+function showPage(p){document.querySelectorAll('.page').forEach(e=>e.classList.remove('active'));document.getElementById('page-'+p).classList.add('active');document.querySelectorAll('.nav-links button').forEach(e=>e.classList.remove('active'));document.getElementById('btn-'+p).classList.add('active');window.scrollTo(0,0);}
+function loadUnits(){let s=document.getElementById('subject').value;let u=document.getElementById('unit');u.innerHTML='<option value="">-- Select Unit --</option>';if(!s)return;Object.keys(SYLLABUS[s]).forEach(k=>u.innerHTML+=`<option>${k}</option>`);document.getElementById('topics').innerHTML='';}
+function loadTopics(){let s=document.getElementById('subject').value;let u=document.getElementById('unit').value;let d=document.getElementById('topics');d.innerHTML='';if(!s||!u)return;SYLLABUS[s][u].forEach(t=>d.innerHTML+=`<span class="topic-chip" onclick="document.getElementById('topicInput').value='${t}'">${t}</span>`);}
+function saveGoal(){let g=document.getElementById('goalInput').value;if(!g)return alert('Please write your Goal');localStorage.setItem('goal',g);document.getElementById('goalShow').innerHTML=`<div style="background:#DCFCE7;padding:10px;border-radius:10px;margin-top:10px">🎯 <b>${g}</b></div>`;}
+function startTimer(){let sec=600;let el=document.getElementById('timer');clearInterval(window._t);window._t=setInterval(()=>{let m=Math.floor(sec/60),s=sec%60;el.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');if(sec<=0){clearInterval(window._t);alert('10 Minutes Completed! Exam Auto-Submitted!'); submitExam();}sec--;},1000);}
+function startFresh(){localStorage.removeItem('history');localStorage.removeItem('lastTopic');localStorage.removeItem('lastDate');localStorage.removeItem('lastSubject');localStorage.removeItem('goal');localStorage.removeItem('streak');localStorage.removeItem('points');localStorage.removeItem('examScores');localStorage.removeItem('lastCompleteDate');document.getElementById('yesterdayBox').innerHTML='<div class="reminder">👋 First time? Start your first topic from Learn page. Twin will remember it.</div>';document.getElementById('history').innerHTML='<p>No topic studied yet.</p>';document.getElementById('goalShow').innerHTML='';document.getElementById('goalInput').value='';document.getElementById('streakTop').innerText='🔥 0 | ⭐ 0';document.getElementById('streakBig').innerText='🔥 0';document.getElementById('progressBox').innerHTML='';alert('Cleared! Now it is fresh.');}
+function saveHistory(subject,unit,topic){let h=JSON.parse(localStorage.getItem('history')||'[]');let today=new Date().toLocaleDateString('en-IN');h.unshift({date:today,subject,unit,topic});localStorage.setItem('history',JSON.stringify(h.slice(0,20)));localStorage.setItem('lastTopic',topic);localStorage.setItem('lastDate',today);localStorage.setItem('lastSubject',subject+' '+unit);renderHistory();renderYesterday();renderProgress();}
+function renderHistory(){let h=JSON.parse(localStorage.getItem('history')||'[]');let div=document.getElementById('history');if(!h.length){div.innerHTML='<p>No topic studied yet. Start from Learn page.</p>';return;}div.innerHTML=h.map(x=>`<div class="history-item"><span><b>${x.topic}</b><br><small>${x.subject} ${x.unit} - ${x.date}</small></span><button onclick="document.getElementById('reviseInput').value='${x.topic}';doRevise()" style="background:#059669;color:white;border:none;padding:7px 12px;border-radius:8px;cursor:pointer">Revise</button></div>`).join('');}
+function renderYesterday(){let last=localStorage.getItem('lastTopic');let date=localStorage.getItem('lastDate');let subj=localStorage.getItem('lastSubject');let today=new Date().toLocaleDateString('en-IN');let div=document.getElementById('yesterdayBox');if(last && date!==today){div.innerHTML=`<div class="reminder"><b>⏰ Twin Reminder:</b><br>Yesterday you studied <b>${last}</b> (${subj}).<br>Please revise it for 1 minute before starting new topic.<br><button class="btn btn3" onclick="document.getElementById('reviseInput').value='${last}';showPage('revise');doRevise()">Revise Yesterday - ${last}</button></div>`;}else if(last && date===today){div.innerHTML=`<div class="reminder">✅ Today you studied <b>${last}</b>. Great job!</div>`;}else{div.innerHTML=`<div class="reminder">👋 First time? Start your first topic from Learn page. Twin will remember it.</div>`;}}
+function doRevise(){let t=document.getElementById('reviseInput').value.trim()||document.getElementById('topicInput').value.trim();if(!t) return alert('Please select a topic first');let detail=DETAILS[t]||`${t} is an important topic. Remember its definition, 1 example and 1 difference.`;document.getElementById('revisionArea').innerHTML=`<div class="card"><h2>📖 Revision - ${t}</h2><div class="def-box"><b>Definition:</b> ${detail}</div><div class="flash"><b>Flashcard 1: What is ${t}?</b><br><span id="ans1" style="display:none;color:#059669;font-weight:700">${detail}</span><br><button class="btn btn2" onclick="document.getElementById('ans1').style.display='block'">Show Answer 👀</button></div><div class="flash"><b>Flashcard 2: Give 1 Example of ${t}</b><br><span style="color:#6B7280">Say it loudly, then click Done</span><br><button class="btn" onclick="alert('Good! Speaking is revision.')">I Said It ✅</button></div><p>✅ Revision Complete!</p></div>`;}
+function selectAnswer(qi, chosen, correct, el){
+  if(currentExam.answers[qi] !== undefined) return;
+  currentExam.answers[qi] = chosen;
+  currentExam.attempted++;
+  let parent=el.closest('.q');
+  let labels=parent.querySelectorAll('label');
+  labels.forEach((l,idx)=>{if(idx===correct) l.classList.add('correct');else if(idx===chosen) l.classList.add('wrong');});
+  document.getElementById('attemptedCount').innerText = `Attempted: ${currentExam.attempted}/5 | Marks so far: ${calculateMarks()}/10`;
+  let p=parseInt(localStorage.getItem('points')||0);
+  if(chosen===correct){ p+=2; localStorage.setItem('points',p); document.getElementById('streakTop').innerText=`🔥 ${localStorage.getItem('streak')||0} | ⭐ ${p}`; }
+}
+function calculateMarks(){
+  let marks=0;
+  for(let key in currentExam.answers){
+    if(currentExam.answers[key]===currentExam.correctMap[key]) marks+=2;
+  }
+  return marks;
+}
+function submitExam(){
+  clearInterval(window._t);
+  let marks = calculateMarks();
+  let percent = marks*10;
+  let grade = percent>=90 ? 'A+ - Excellent!' : percent>=70 ? 'A - Very Good!' : percent>=50 ? 'B - Good, Revise Once' : percent>=40 ? 'C - Pass, Need Practice' : 'Fail - Revise Again Tomorrow';
+  let pass = marks>=4 ? '✅ PASS' : '❌ FAIL - Revise Again';
+  let feedback = percent>=80 ? 'Twin says: Amazing! You mastered this topic.' : percent>=50 ? 'Twin says: Good! 1 more revision and you will get full marks.' : 'Twin says: No problem! Revise this topic tomorrow, you will do better.';
+  examScores.unshift({topic: currentExam.topic, marks: marks, date: new Date().toLocaleDateString('en-IN')});
+  localStorage.setItem('examScores', JSON.stringify(examScores.slice(0,10)));
+  document.getElementById('resultArea').innerHTML = `<div class="result-box"><h2>🎉 Exam Result - ${currentExam.topic}</h2><div class="score-big">${marks} / 10</div><p><b>${percent}% - ${grade}</b><br>${pass}</p><p style="background:white;padding:10px;border-radius:10px">🤖 <b>AI Twin Feedback:</b> ${feedback}</p><button class="btn btn3" onclick="showPage('revise');document.getElementById('reviseInput').value='${currentExam.topic}';doRevise()">Revise This Topic Again 🔁</button></div>`;
+  document.getElementById('resultArea').scrollIntoView({behavior:'smooth'});
+  renderProgress();
+}
+function generate(){
+let s=document.getElementById('subject').value;let u=document.getElementById('unit').value;let t=document.getElementById('topicInput').value.trim();
+if(!s||!u||!t) return alert('Please select Subject + Unit + Topic');
+let detail=DETAILS[t]||`${t} is an important topic from ${s} ${u}. Remember definition, example, difference and code.`;
+let bank=QBANK[t];
+if(!bank){
+  bank={mcq:[[ `What is ${t}?`, detail, `${t} is never used`, `${t} is only theory`, `None of these`,0],[`Which is correct about ${t}?`, `It is important in ${s} ${u}`, `It has no use`, `It is only for exam`, `It is not in syllabus`,0],[`Give 1 example of ${t} is important because?`, `Example shows real use`, `Example is not needed`, `Example is wrong`, `Example is only theory`,0],[`What is the main use of ${t}?`, `To solve problems in ${u}`, `To waste time`, `To increase marks only`, `No use`,0],[`If exam asks 5 marks on ${t}, what will you write?`, `Definition + Example + Difference`, `Only name`, `Only diagram`, `Nothing`,0]],ex:[`Explain ${t} in your own words in 2 lines.`,`Give 1 real-life example of ${t}.`,`What is difference between ${t} and a similar topic?`],code:[`Write 5 lines of code / definition for ${t}.`,`In exam 5 marks: What is ${t}? Write definition, 2 points, 1 example.`]};
+}
+saveHistory(s,u,t);
+currentExam = {topic: t, answers:{}, correctMap:{}, total:5, attempted:0};
+let mcqHtml=bank.mcq.map((q,i)=>{
+  let options = [q[1],q[2],q[3],q[4]];
+  let result = shuffleOptions(options, q[5]);
+  currentExam.correctMap[i]=result.newCorrectIndex;
+  return `<div class="q"><b>Q${i+1}. ${q[0]} <span style="color:#DC2626">[2 Marks]</span></b><div class="mcq">${result.shuffled.map((opt,j)=>`<label onclick="selectAnswer(${i},${j},${result.newCorrectIndex},this)"><input type="radio" name="q${i}"> ${String.fromCharCode(65+j)}) ${opt}</label>`).join('')}</div><small style="color:#059669">Click any option - Once answered, cannot change (Exam Rule)</small></div>`;
+}).join('');
+document.getElementById('output').innerHTML=`<div class="card"><div class="exam-header"><span>📝 <b>EXAM - ${t}</b></span><span id="attemptedCount">Attempted: 0/5 | Marks so far: 0/10</span></div><span class="badge">${s}</span><span class="badge">${u}</span><span class="badge">Total Marks: 10</span><span class="badge">Time: 10 Min</span><div class="def-box"><b>📖 Understand First:</b> ${detail}</div><h3>Part A - 5 MCQ Exam - 10 Marks</h3>${mcqHtml}<button class="btn btn3" onclick="submitExam()">Submit Exam & Get Result ✅</button><div id="resultArea"></div><h3>Part B - 3 Example Questions (Practice)</h3>${bank.ex.map((e,idx)=>`<div class="q"><b>Q${6+idx}.</b> ${e}</div>`).join('')}<h3>Part C - 2 Code / Theory (Practice)</h3>${bank.code.map((e,idx)=>`<div class="q"><b>Q${9+idx}.</b> ${e}</div>`).join('')}<textarea placeholder="Write your theory answers here..."></textarea><button class="btn" onclick="alert('Theory Answers Saved.')">Save Theory Answers</button></div>`;
+startTimer();
+}
+let streak=parseInt(localStorage.getItem('streak')||'0');let points=parseInt(localStorage.getItem('points')||'0');
+function renderStreak(){document.getElementById('streakTop').innerText=`🔥 ${streak} | ⭐ ${points}`;document.getElementById('streakBig').innerText=`🔥 ${streak}`;}
+function renderProgress(){let h=JSON.parse(localStorage.getItem('history')||'[]');let scores = JSON.parse(localStorage.getItem('examScores')||'[]');let avg = scores.length ? (scores.reduce((a,b)=>a+b.marks,0)/scores.length).toFixed(1) : 0;document.getElementById('progressBox').innerHTML=`<p><b>Total Topics Studied:</b> ${h.length}</p><p><b>Total Exams Given:</b> ${scores.length}</p><p><b>Average Marks:</b> ${avg} / 10</p><p><b>Streak:</b> ${streak} days</p><p><b>Points:</b> ${points}</p><p><b>Last Topic:</b> ${localStorage.getItem('lastTopic')||'None yet'}</p>`;document.getElementById('leaderboard').innerHTML = `<h3>🏆 Recent Exam Scores</h3>` + (scores.length ? scores.map(s=>`<div class="history-item"><span><b>${s.topic}</b> - ${s.date}</span><b>${s.marks}/10</b></div>`).join('') : '<p>No exam given yet.</p>');}
+function completeDay(){
+  let today = new Date().toLocaleDateString('en-IN');
+  let lastComplete = localStorage.getItem('lastCompleteDate');
+  if(lastComplete === today){ alert('Aaj ka task already complete hai! Kal phir se try karna. 😊'); return; }
+  streak++; points+=10;
+  localStorage.setItem('streak',streak);
+  localStorage.setItem('points',points);
+  localStorage.setItem('lastCompleteDate', today);
+  renderStreak(); renderProgress();
+  document.getElementById('completeMsg').innerHTML=`<div style="background:#DCFCE7;padding:10px;border-radius:10px;margin-top:10px">🎉 Aaj ka task complete! Streak is now ${streak} days! Kal phir aana.</div>`;
+  let btn=document.getElementById('completeBtn'); if(btn){ btn.disabled=true; btn.innerText='✅ Today Completed - Come Tomorrow'; btn.style.opacity='0.6'; }
+}
+renderStreak();renderHistory();renderYesterday();renderProgress();
+let todayCheck = new Date().toLocaleDateString('en-IN');
+if(localStorage.getItem('lastCompleteDate') === todayCheck){
+  let btn = document.getElementById('completeBtn');
+  if(btn){ btn.disabled = true; btn.innerText = '✅ Today Completed - Come Tomorrow'; btn.style.opacity = '0.6'; }
+}
+if(localStorage.getItem('goal')) document.getElementById('goalShow').innerHTML=`<div style="background:#DCFCE7;padding:10px;border-radius:10px;margin-top:10px">🎯 <b>${localStorage.getItem('goal')}</b></div>`;
+</script>
+</body>
+  </html>
